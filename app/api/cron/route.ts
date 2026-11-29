@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runAutomatedArchaeologyPipeline, getLastAutomationReport } from '@/lib/automation/cronEngine';
+import { timingSafeCompare, BOT_SECRET_KEY } from '@/lib/auth/admin';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,22 +17,23 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Verify Authorization (CRON_SECRET, admin passkey, or development mode)
+    // Verify Authorization (CRON_SECRET, bot/admin passkey, or development mode)
     const authHeader = request.headers.get('authorization');
-    const passkeyHeader = request.headers.get('x-admin-passkey');
+    const passkeyHeader = request.headers.get('x-bot-passkey') || request.headers.get('x-admin-passkey');
     const cronSecret = process.env.CRON_SECRET || 'archaeology-cron-secret-2026';
-    const adminPasskey = process.env.ADMIN_PASSKEY || 'graveyard-admin-2026';
+    const adminPasskey = process.env.ADMIN_PASSKEY || BOT_SECRET_KEY || 'graveyard-admin-2026';
+
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
     const isAuthorized =
-      authHeader === `Bearer ${cronSecret}` ||
-      passkeyHeader === adminPasskey ||
-      searchParams.get('key') === cronSecret ||
-      searchParams.get('key') === adminPasskey ||
+      (bearerToken && (timingSafeCompare(bearerToken, cronSecret) || timingSafeCompare(bearerToken, adminPasskey))) ||
+      (passkeyHeader && (timingSafeCompare(passkeyHeader, adminPasskey) || timingSafeCompare(passkeyHeader, cronSecret))) ||
+      (searchParams.get('key') && (timingSafeCompare(searchParams.get('key')!, cronSecret) || timingSafeCompare(searchParams.get('key')!, adminPasskey))) ||
       process.env.NODE_ENV !== 'production';
 
     if (!isAuthorized) {
       return NextResponse.json(
-        { error: 'Unauthorized. Provide valid Authorization Bearer token or x-admin-passkey.' },
+        { error: 'Unauthorized. Provide valid Authorization Bearer token, x-bot-passkey, or x-admin-passkey.' },
         { status: 401 }
       );
     }
@@ -70,20 +74,22 @@ export async function POST(request: NextRequest) {
     }
 
     const authHeader = request.headers.get('authorization');
-    const passkeyHeader = request.headers.get('x-admin-passkey');
+    const passkeyHeader = request.headers.get('x-bot-passkey') || request.headers.get('x-admin-passkey');
     const cronSecret = process.env.CRON_SECRET || 'archaeology-cron-secret-2026';
-    const adminPasskey = process.env.ADMIN_PASSKEY || 'graveyard-admin-2026';
+    const adminPasskey = process.env.ADMIN_PASSKEY || BOT_SECRET_KEY || 'graveyard-admin-2026';
+
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
     const isAuthorized =
-      authHeader === `Bearer ${cronSecret}` ||
-      passkeyHeader === adminPasskey ||
-      body.passkey === adminPasskey ||
-      body.key === cronSecret ||
+      (bearerToken && (timingSafeCompare(bearerToken, cronSecret) || timingSafeCompare(bearerToken, adminPasskey))) ||
+      (passkeyHeader && (timingSafeCompare(passkeyHeader, adminPasskey) || timingSafeCompare(passkeyHeader, cronSecret))) ||
+      (body.passkey && (timingSafeCompare(body.passkey, adminPasskey) || timingSafeCompare(body.passkey, cronSecret))) ||
+      (body.key && (timingSafeCompare(body.key, cronSecret) || timingSafeCompare(body.key, adminPasskey))) ||
       process.env.NODE_ENV !== 'production';
 
     if (!isAuthorized) {
       return NextResponse.json(
-        { error: 'Unauthorized. Provide valid Authorization Bearer token or x-admin-passkey.' },
+        { error: 'Unauthorized. Provide valid Authorization Bearer token, x-bot-passkey, or x-admin-passkey.' },
         { status: 401 }
       );
     }

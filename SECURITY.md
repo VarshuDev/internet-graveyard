@@ -9,25 +9,42 @@
 
 ---
 
-## <img src="assets/icons/terminal.svg" width="20" height="20" align="center" /> Administrative Access &amp; Authentication Architecture
+## <img src="assets/icons/terminal.svg" width="20" height="20" align="center" /> Autonomous Bot &amp; Archival Control Architecture (`/bot`)
 
-**Internet Graveyard** features an internal **Archaeology Command Center** located at `/admin` for curating records, moderating user submissions, and monitoring live URL health probers.
+**Internet Graveyard** features an internal, hardened **Autonomous Bot & Archival Command Terminal** located at the obfuscated route `/bot` for curating records, moderating user submissions, and orchestrating crawler/scraper pipelines.
 
-### Dual-Layer Security Mechanism:
-1. **Public Obfuscation**: The `/admin` endpoint is omitted from all client navigation headers and public site maps.
-2. **Backend API Guard**:
-   - Every request to `/api/admin` requires authentication.
-   - Accepts tokens via `Authorization: Bearer <TOKEN>`, `x-admin-token: <TOKEN>`, or the `graveyard_admin_token` HTTP-Only cookie.
+### Multi-Layer Security Architecture:
+
+1. **Route Obfuscation & Decoy 404s**:
+   - The former `/admin` and `/api/admin` endpoints have been decommissioned into strict 404 decoys (`notFound()`) to defeat automated CMS bots and scanner wordlists.
+   - The `/bot` endpoint is strictly excluded from all public navigation links, footers, search engines, and sitemaps with `noindex, nofollow, noarchive, nosnippet` robots directives.
+
+2. **Timing-Safe Cryptographic Verification**:
+   - Secret key verification uses constant-time `crypto.timingSafeEqual` over SHA-256 digests. This prevents timing side-channel attacks from inferring secret characters or lengths.
+
+3. **Cryptographically Signed HMAC-SHA256 Session Tokens**:
+   - Raw credentials are never stored in the client cookie.
+   - Upon successful passkey authentication, an HMAC-SHA256 signed session token (`timestamp.nonce.signature`) is minted with an automatic 24-hour expiration window.
+   - Cookies are issued with `HttpOnly`, `SameSite=Strict`, `Path=/`, and `Secure` (production) attributes.
+
+4. **Brute-Force Rate Limiting & Lockout Defense**:
+   - The `/api/bot/auth` login endpoint enforces an in-memory IP rate limiter:
+     - Maximum 5 failed attempts per IP within a 15-minute sliding window.
+     - Exceeding the threshold triggers an automatic 15-minute lockout (`429 Too Many Requests`).
+     - Failed attempts incur an artificial progressive defense delay to slow automated dictionary attacks.
+
+5. **Cross-Origin Request Forgery (CSRF) & Origin Defense**:
+   - All state-changing methods (`POST`, `PUT`, `DELETE`) on `/api/bot/*` validate that the `Origin` or `Referer` headers match the verified host before processing.
+
+6. **Backend API Guard**:
+   - Every request to `/api/bot` requires authentication.
+   - Accepts tokens via `Authorization: Bearer <TOKEN>`, `x-bot-token: <TOKEN>`, or the `graveyard_bot_session` HTTP-Only cookie.
    - Any unauthorized request receives `401 Unauthorized`.
-3. **Curator Authentication Terminal**:
-   - The `/admin` interface presents a cryptographic passkey challenge before any administrative data or telemetry is fetched.
-   - An active session sets a secure 24-hour HTTP-only cookie.
-   - The terminal features an instant **`[-> Lock Terminal]`** button to invalidate and clear the session.
 
 ### Environment Variables:
-- `ADMIN_SECRET_KEY`: Master passkey used to authenticate curator sessions.
+- `BOT_SECRET_KEY` (or `ADMIN_SECRET_KEY` / `ADMIN_PASSKEY`): Master passkey used to authenticate curator sessions.
   - In local development, defaults to `graveyard-curator-2024` if unset.
-  - For production deployments (e.g. Vercel, AWS), always supply a cryptographically secure value in your environment variables.
+  - For production deployments (e.g. Vercel, AWS), always supply a cryptographically secure 32+ character value in your environment variables.
 
 ---
 

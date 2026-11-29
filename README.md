@@ -288,7 +288,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser:
 - **Autopsy Rivalries**: `http://localhost:3000/compare`
 - **Vital Signs Network Scanner**: `http://localhost:3000/lookup`
 - **Open Data Hub**: `http://localhost:3000/export`
-- **Curator Terminal**: `http://localhost:3000/admin`
+- **Autonomous Bot & Curator Terminal**: `http://localhost:3000/bot`
 
 ### 5. Build for Production
 ```bash
@@ -317,14 +317,15 @@ npm run scrape
   <img src="assets/cyber-divider.svg" width="100%" alt="Divider" />
 </p>
 
-## <img src="assets/icons/shield.svg" width="22" height="22" align="center" /> Security &amp; Curator Terminal (`/admin`)
+## <img src="assets/icons/shield.svg" width="22" height="22" align="center" /> Security &amp; Bot Terminal (`/bot`)
 
-The platform contains an internal **Curator Command Terminal** designed for record curation, submission moderation, and scanner telemetry.
+The platform contains an internal **Autonomous Bot & Curator Command Terminal** designed for record curation, submission moderation, and scraper telemetry.
 
-- **Public Route Obfuscation**: The `/admin` route is completely stripped from public navigation menus and sitemaps.
-- **Passkey Challenge**: Access requires an authenticated passkey challenge setting a secure 24-hour HTTP-only session cookie.
-- **API Guard**: All `/api/admin/*` routes enforce strict bearer token or cookie verification (`401 Unauthorized` on failure).
-- **One-Click Session Termination**: Dedicated **"Lock Terminal"** control invalidates and purges the administrative cookie.
+- **Public Route Obfuscation & Decoy 404s**: The former `/admin` route returns a strict 404 decoy. The `/bot` route is stripped from public menus, footers, and sitemaps.
+- **Timing-Safe Cryptography & Signed HMAC Sessions**: Constant-time comparison defeats timing attacks; sessions use HMAC-SHA256 signed tokens with 24-hour expiration.
+- **Brute-Force Rate Limiting**: Enforces a 5-attempt lockout defense per IP with artificial progressive delay.
+- **API Guard & CSRF Defense**: All `/api/bot/*` endpoints enforce bearer token or HMAC session verification with origin header validation.
+- **One-Click Session Termination**: Dedicated **"Lock Terminal"** control immediately purges authenticated session cookies.
 
 <p align="center">
   <img src="assets/cyber-divider.svg" width="100%" alt="Divider" />

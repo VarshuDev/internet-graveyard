@@ -69,12 +69,13 @@ Buried entities reside in `data/graveyard.json`. Each record conforms to the ent
 
 ---
 
-## <img src="assets/icons/shield.svg" width="20" height="20" align="center" /> Administrative Terminal &amp; Moderation
+## <img src="assets/icons/shield.svg" width="20" height="20" align="center" /> Bot Terminal &amp; Moderation (`/bot`)
 
-The platform includes an internal **Archaeology Command Center (`/admin`)** for reviewing auto-discovered scanner candidate URLs and community submissions.
+The platform includes an internal **Autonomous Bot & Archival Command Center (`/bot`)** for reviewing auto-discovered scanner candidate URLs and community submissions.
 
-- Environment variable for Curator Passkey: `ADMIN_SECRET_KEY`
+- Environment variable for Passkey: `BOT_SECRET_KEY` (or `ADMIN_SECRET_KEY`)
 - Default local passkey: `graveyard-curator-2024`
+- Protected with timing-safe comparison, HMAC-signed session tokens, and rate-limited lockout defense.
 - Never commit private `.env.local` files containing production secrets.
 
 ---

@@ -141,8 +141,8 @@ export const Footer: React.FC = () => {
               <Link href="/submit" className="text-red-400 font-bold hover:underline">
                 Submit an Entity for Archaeology →
               </Link>
-              <Link href="/admin" className="text-zinc-400 hover:text-white">
-                Curator & Admin Portal →
+              <Link href="/gazette" className="text-zinc-400 hover:text-white">
+                Archival Gazette & Broadsheet →
               </Link>
             </div>
           </div>
