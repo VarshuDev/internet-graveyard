@@ -63,6 +63,16 @@ export const metadata: Metadata = {
     title: 'Internet Graveyard — We Archive What Disappeared',
     description: 'The internet forgets. We archive what disappeared.',
     images: ['/api/og']
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '32x32' }
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/apple-icon', sizes: '180x180', type: 'image/png' }
+    ]
   }
 };
 
