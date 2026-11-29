@@ -42,9 +42,9 @@
    - Any unauthorized request receives `401 Unauthorized`.
 
 ### Environment Variables:
-- `BOT_SECRET_KEY` (or `ADMIN_SECRET_KEY` / `ADMIN_PASSKEY`): Master passkey used to authenticate curator sessions.
-  - In local development, defaults to `graveyard-curator-2024` if unset.
-  - For production deployments (e.g. Vercel, AWS), always supply a cryptographically secure 32+ character value in your environment variables.
+- `BOT_SECRET_KEY` (or `ADMIN_SECRET_KEY` / `ADMIN_PASSKEY`): Master passkey used to authenticate bot and curator sessions.
+  - Must be supplied via private `.env.local` or host environment variables (e.g. Vercel).
+  - If unset, the server dynamically generates an unguessable runtime crypto secret, strictly preventing any default or unauthorized access.
 
 ---
 

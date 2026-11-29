@@ -36,8 +36,8 @@ jobs:
 
       - name: Execute Automated Archaeology Sweep
         env:
-          ADMIN_PASSKEY: ${{ secrets.ADMIN_PASSKEY || 'graveyard-admin-2026' }}
-          CRON_SECRET: ${{ secrets.CRON_SECRET || 'archaeology-cron-secret-2026' }}
+          ADMIN_PASSKEY: ${{ secrets.BOT_SECRET_KEY || secrets.ADMIN_PASSKEY }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           node -e "
             import('./lib/automation/cronEngine.js').then(async (m) => {

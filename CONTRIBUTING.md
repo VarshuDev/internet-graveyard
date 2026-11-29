@@ -74,9 +74,8 @@ Buried entities reside in `data/graveyard.json`. Each record conforms to the ent
 The platform includes an internal **Autonomous Bot & Archival Command Center (`/bot`)** for reviewing auto-discovered scanner candidate URLs and community submissions.
 
 - Environment variable for Passkey: `BOT_SECRET_KEY` (or `ADMIN_SECRET_KEY`)
-- Default local passkey: `graveyard-curator-2024`
 - Protected with timing-safe comparison, HMAC-signed session tokens, and rate-limited lockout defense.
-- Never commit private `.env.local` files containing production secrets.
+- Define your passkey in your local `.env.local` file (never commit private `.env.local` files containing secrets).
 
 ---
 

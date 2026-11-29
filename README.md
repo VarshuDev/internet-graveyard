@@ -268,8 +268,8 @@ Create a `.env.local` file in the project root:
 # If unset, the system automatically falls back to the deterministic procedural simulator
 GEMINI_API_KEY=your_gemini_api_key_here
 
-# Curator Command Center security passkey
-ADMIN_SECRET_KEY=graveyard-curator-2024
+# Internal Bot Terminal security passkey (must be a private, high-entropy secret)
+BOT_SECRET_KEY=your_private_bot_secret_here
 
 # Scheduled Inquest Cron authorization secret
 CRON_SECRET=your_cron_secret_here

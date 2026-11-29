@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 
-// Master passkey configuration (supports BOT_SECRET_KEY, ADMIN_SECRET_KEY, or ADMIN_PASSKEY)
+// Master passkey configuration (strictly loaded from environment variables)
+// If unset, generates a dynamic runtime cryptosecret so no default password can ever be guessed.
+const runtimeFallbackKey = crypto.randomBytes(32).toString('hex');
+
 export const BOT_SECRET_KEY = 
   process.env.BOT_SECRET_KEY || 
   process.env.ADMIN_SECRET_KEY || 
   process.env.ADMIN_PASSKEY || 
-  'graveyard-curator-2024';
+  runtimeFallbackKey;
 
 // Legacy export for backward compatibility
 export const ADMIN_SECRET_KEY = BOT_SECRET_KEY;
