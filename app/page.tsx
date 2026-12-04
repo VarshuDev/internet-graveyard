@@ -38,12 +38,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-export default function HomePage() {
-  const stats = graveyardDb.getStats();
-  const recentlyBuried = graveyardDb.getRecentlyBuried(8);
-  const recentlyUpdated = graveyardDb.getRecentlyUpdated(8);
-  const atRiskEntities = graveyardDb.getAtRiskEntities().slice(0, 3);
-  const allEntities = graveyardDb.getAllEntities();
+export default async function HomePage() {
+  const [stats, recentlyBuried, recentlyUpdated, allAtRisk, allEntities] = await Promise.all([
+    graveyardDb.getStats(),
+    graveyardDb.getRecentlyBuried(8),
+    graveyardDb.getRecentlyUpdated(8),
+    graveyardDb.getAtRiskEntities(),
+    graveyardDb.getAllEntities(),
+  ]);
+  const atRiskEntities = allAtRisk.slice(0, 3);
 
   // Daily Rotating "Tombstone of the Day" using calendar day seed so it updates daily with fresh platforms!
   const today = new Date();

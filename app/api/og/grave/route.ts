@@ -15,7 +15,7 @@ function escapeXml(unsafe: string): string {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get('slug') || '';
-  const entity = graveyardDb.getEntityBySlug(slug);
+  const entity = await graveyardDb.getEntityBySlug(slug);
 
   const title = entity ? entity.name : 'Internet Graveyard';
   const lifespan = entity ? entity.lifespan : '1990 — Present';

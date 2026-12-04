@@ -3,7 +3,7 @@ import { graveyardDb } from '@/lib/db';
 
 export async function GET() {
   try {
-    const submissions = graveyardDb.getAllSubmissions();
+    const submissions = await graveyardDb.getAllSubmissions();
     return NextResponse.json({ submissions });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to fetch submissions' }, { status: 500 });
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    const created = graveyardDb.submitCandidate({
+    const created = await graveyardDb.submitCandidate({
       service_name: body.service_name,
       url: body.url,
       what_happened: body.what_happened,

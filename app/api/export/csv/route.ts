@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { graveyardDb } from '@/lib/db';
 
+export const dynamic = 'force-dynamic';
+
 function escapeCSV(val: unknown): string {
   if (val === null || val === undefined) return '""';
   const str = String(val).replace(/"/g, '""');
@@ -8,7 +10,7 @@ function escapeCSV(val: unknown): string {
 }
 
 export async function GET() {
-  const entities = graveyardDb.getAllEntities();
+  const entities = await graveyardDb.getAllEntities();
   const headers = [
     'id',
     'name',

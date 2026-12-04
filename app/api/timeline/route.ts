@@ -6,7 +6,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category') || undefined;
 
-    const timelineData = graveyardDb.getTimelineEntities(category);
+    const timelineData = await graveyardDb.getTimelineEntities(category);
     return NextResponse.json({
       timeline: timelineData
     });

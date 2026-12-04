@@ -24,9 +24,11 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-export default function DyingNowPage() {
-  const atRiskList = graveyardDb.getAtRiskEntities();
-  const lastInquest = getLastAutomationReport();
+export default async function DyingNowPage() {
+  const [atRiskList, lastInquest] = await Promise.all([
+    graveyardDb.getAtRiskEntities(),
+    getLastAutomationReport(),
+  ]);
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12 font-sans">

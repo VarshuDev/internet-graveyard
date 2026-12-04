@@ -6,8 +6,10 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const history = getInquestHistory();
-    const latest = getLastAutomationReport();
+    const [history, latest] = await Promise.all([
+      getInquestHistory(),
+      getLastAutomationReport(),
+    ]);
 
     return NextResponse.json({
       latest,

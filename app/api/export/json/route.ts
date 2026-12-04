@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { graveyardDb } from '@/lib/db';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
-  const entities = graveyardDb.getAllEntities();
+  const entities = await graveyardDb.getAllEntities();
   const jsonContent = JSON.stringify(entities, null, 2);
 
   return new NextResponse(jsonContent, {

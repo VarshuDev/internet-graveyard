@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const yearTo = searchParams.get('yearTo') ? parseInt(searchParams.get('yearTo')!) : undefined;
     const sort = (searchParams.get('sort') as any) || undefined;
 
-    const entities = graveyardDb.getAllEntities({
+    const entities = await graveyardDb.getAllEntities({
       search,
       category,
       status,

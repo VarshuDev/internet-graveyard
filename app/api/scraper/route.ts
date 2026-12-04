@@ -10,8 +10,10 @@ export async function GET(request: NextRequest) {
     return unauthorizedAdminResponse();
   }
 
-  const candidates = graveyardDb.getDiscoveryCandidates();
-  const entities = graveyardDb.getAllEntities();
+  const [candidates, entities] = await Promise.all([
+    graveyardDb.getDiscoveryCandidates(),
+    graveyardDb.getAllEntities()
+  ]);
 
   return NextResponse.json({
     status: 'ONLINE',

@@ -37,7 +37,7 @@ async function handleProbe(domainOrUrl: string) {
   const scanResult = await probeDomainHealth(domainOrUrl);
 
   // Check if this domain already exists in our verified graveyard database
-  const allGraves = graveyardDb.getAllEntities();
+  const allGraves = await graveyardDb.getAllEntities();
   const normClean = cleanInput.replace(/^www\./, '');
   const matchedEntity = allGraves.find(g => {
     const d = g.primary_domain.toLowerCase().replace(/^www\./, '');
@@ -54,7 +54,7 @@ async function handleProbe(domainOrUrl: string) {
 
   // If significant degradation or shutdown language detected and not already archived, record in discovery queue
   if (!matchedEntity && (scanResult.confidence_score >= 60 || scanResult.recommended_status !== 'ACTIVE')) {
-    graveyardDb.addDiscoveryCandidate({
+    await graveyardDb.addDiscoveryCandidate({
       service_name: scanResult.domain,
       domain: scanResult.domain,
       category: 'Web technology',

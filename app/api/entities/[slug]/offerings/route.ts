@@ -9,7 +9,7 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
-    const offerings = graveyardDb.getOfferings(params.slug);
+    const offerings = await graveyardDb.getOfferings(params.slug);
     return NextResponse.json({ offerings });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -29,7 +29,7 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid offering kind' }, { status: 400 });
     }
 
-    const offerings = graveyardDb.recordOffering(params.slug, kind);
+    const offerings = await graveyardDb.recordOffering(params.slug, kind);
     return NextResponse.json({ success: true, offerings });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

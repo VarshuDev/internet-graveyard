@@ -8,7 +8,7 @@ export async function POST(
   { params }: { params: { slug: string; id: string } }
 ) {
   try {
-    const hearts = graveyardDb.heartEpitaph(params.slug, params.id);
+    const hearts = await graveyardDb.heartEpitaph(params.slug, params.id);
     return NextResponse.json({ success: true, hearts });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

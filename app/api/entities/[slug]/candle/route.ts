@@ -7,7 +7,7 @@ export async function POST(
 ) {
   try {
     const slug = params.slug;
-    const newCount = graveyardDb.lightCandle(slug);
+    const newCount = await graveyardDb.lightCandle(slug);
 
     if (newCount === 0) {
       return NextResponse.json({ error: `Grave not found for slug "${slug}"` }, { status: 404 });

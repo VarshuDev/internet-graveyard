@@ -18,10 +18,12 @@ export async function GET(request: NextRequest) {
   const headers = getSecurityHeaders();
 
   try {
-    const stats = graveyardDb.getStats();
-    const candidates = graveyardDb.getDiscoveryCandidates();
-    const submissions = graveyardDb.getAllSubmissions();
-    const entities = graveyardDb.getAllEntities();
+    const [stats, candidates, submissions, entities] = await Promise.all([
+      graveyardDb.getStats(),
+      graveyardDb.getDiscoveryCandidates(),
+      graveyardDb.getAllSubmissions(),
+      graveyardDb.getAllEntities(),
+    ]);
 
     return NextResponse.json(
       {
@@ -62,25 +64,25 @@ export async function POST(request: NextRequest) {
 
     if (action === 'update_candidate') {
       const { id, status } = body;
-      const ok = graveyardDb.updateCandidateStatus(id, status);
+      const ok = await graveyardDb.updateCandidateStatus(id, status);
       return NextResponse.json({ success: ok }, { headers });
     }
 
     if (action === 'update_submission') {
       const { id, status } = body;
-      const ok = graveyardDb.updateSubmissionStatus(id, status);
+      const ok = await graveyardDb.updateSubmissionStatus(id, status);
       return NextResponse.json({ success: ok }, { headers });
     }
 
     if (action === 'save_entity') {
       const { entity } = body;
-      const saved = graveyardDb.saveEntity(entity);
+      const saved = await graveyardDb.saveEntity(entity);
       return NextResponse.json({ success: true, entity: saved }, { headers });
     }
 
     if (action === 'delete_entity') {
       const { slug } = body;
-      const deleted = graveyardDb.deleteEntity(slug);
+      const deleted = await graveyardDb.deleteEntity(slug);
       return NextResponse.json({ success: deleted }, { headers });
     }
 

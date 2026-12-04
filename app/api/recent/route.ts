@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const mode = searchParams.get('mode') || 'both';
 
     if (mode === 'updated') {
-      const updated = graveyardDb.getRecentlyUpdated(limit);
+      const updated = await graveyardDb.getRecentlyUpdated(limit);
       return NextResponse.json({
         count: updated.length,
         entities: updated
@@ -18,15 +18,17 @@ export async function GET(request: NextRequest) {
     }
 
     if (mode === 'buried') {
-      const buried = graveyardDb.getRecentlyBuried(limit);
+      const buried = await graveyardDb.getRecentlyBuried(limit);
       return NextResponse.json({
         count: buried.length,
         entities: buried
       });
     }
 
-    const buried = graveyardDb.getRecentlyBuried(limit);
-    const updated = graveyardDb.getRecentlyUpdated(limit);
+    const [buried, updated] = await Promise.all([
+      graveyardDb.getRecentlyBuried(limit),
+      graveyardDb.getRecentlyUpdated(limit)
+    ]);
 
     return NextResponse.json({
       count: buried.length,

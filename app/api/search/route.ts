@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status') || undefined;
     const cause = searchParams.get('cause') || undefined;
 
-    const results = graveyardDb.getAllEntities({
+    const results = await graveyardDb.getAllEntities({
       search: q,
       category,
       status,

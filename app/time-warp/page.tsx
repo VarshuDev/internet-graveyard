@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 
-export default function TimeWarpPage() {
-  const entities = graveyardDb.getAllEntities();
+export default async function TimeWarpPage() {
+  const entities = await graveyardDb.getAllEntities();
 
   return <TimeWarpClient entities={entities} />;
 }

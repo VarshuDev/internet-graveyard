@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
     // If caller just wants the status of the last automated execution
     if (searchParams.get('status') === 'true') {
-      const lastReport = getLastAutomationReport();
+      const lastReport = await getLastAutomationReport();
       return NextResponse.json({
         active: true,
         last_report: lastReport || { message: 'No automation runs executed yet in current cycle.' }

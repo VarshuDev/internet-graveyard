@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { graveyardDb } from '@/lib/db';
+import { hasDatabaseUrl } from '@/lib/db/neon';
+import { postgresStore } from '@/lib/db/postgresStore';
 import { crawlHackerNewsSunsets } from '@/lib/discovery/hnSunsetCrawler';
 import { scrapeWikipediaDefunctWebsites } from '@/lib/discovery/wikipediaScraper';
 import { probeDomainHealth, HealthScanResult } from '@/lib/discovery/scanner';
@@ -37,7 +39,15 @@ const INQUESTS_FILE = path.join(process.cwd(), 'data', 'inquests.json');
 // In-memory record of the last automated execution
 let lastAutomationReport: AutomationRunReport | null = null;
 
-export function getInquestHistory(): AutomationRunReport[] {
+export async function getInquestHistory(): Promise<AutomationRunReport[]> {
+  if (hasDatabaseUrl()) {
+    try {
+      const runs = await postgresStore.getDiscoveryRuns(50);
+      if (runs.length > 0) return runs;
+    } catch (err) {
+      console.error('Failed to read inquest history from Neon:', err);
+    }
+  }
   try {
     if (fs.existsSync(INQUESTS_FILE)) {
       const data = fs.readFileSync(INQUESTS_FILE, 'utf-8');
@@ -49,15 +59,23 @@ export function getInquestHistory(): AutomationRunReport[] {
   return lastAutomationReport ? [lastAutomationReport] : [];
 }
 
-export function getLastAutomationReport(): AutomationRunReport | null {
+export async function getLastAutomationReport(): Promise<AutomationRunReport | null> {
   if (lastAutomationReport) return lastAutomationReport;
-  const history = getInquestHistory();
+  const history = await getInquestHistory();
   return history.length > 0 ? history[0] : null;
 }
 
-function persistInquestReport(report: AutomationRunReport) {
+async function persistInquestReport(report: AutomationRunReport) {
+  if (hasDatabaseUrl()) {
+    try {
+      await postgresStore.saveDiscoveryRun(report);
+      return;
+    } catch (err) {
+      console.error('Failed to persist inquest report to Neon:', err);
+    }
+  }
   try {
-    const history = getInquestHistory();
+    const history = await getInquestHistory();
     const updated = [report, ...history.filter(r => r.timestamp !== report.timestamp)].slice(0, 50);
     const dataDir = path.dirname(INQUESTS_FILE);
     if (!fs.existsSync(dataDir)) {
@@ -89,13 +107,15 @@ export async function runAutomatedArchaeologyPipeline(
 
   logs.push(`[${timestamp}] Initiating Automated Archaeology & Discovery Pipeline...`);
 
-  const existingEntities = graveyardDb.getAllEntities();
+  const [existingEntities, existingCandidates] = await Promise.all([
+    graveyardDb.getAllEntities(),
+    graveyardDb.getDiscoveryCandidates()
+  ]);
   const existingSlugs = new Set(existingEntities.map(e => e.slug.toLowerCase()));
   const existingDomains = new Set(
     existingEntities.map(e => e.primary_domain.toLowerCase().replace(/^www\./, ''))
   );
 
-  const existingCandidates = graveyardDb.getDiscoveryCandidates();
   const candidateDomains = new Set(
     existingCandidates.map((c: DiscoveryCandidate) => c.domain.toLowerCase().replace(/^www\./, ''))
   );
@@ -121,7 +141,7 @@ export async function runAutomatedArchaeologyPipeline(
           continue;
         }
 
-        graveyardDb.addDiscoveryCandidate(cand);
+        await graveyardDb.addDiscoveryCandidate(cand);
         candidateDomains.add(cleanDom);
         newCandidatesQueued++;
         logs.push(`[Discovery] Queued candidate from HN: ${cand.service_name} (${cand.domain}) [Score: ${cand.confidence_score}]`);
@@ -151,13 +171,13 @@ export async function runAutomatedArchaeologyPipeline(
         }
 
         if (item.entity && item.candidate.confidence_score >= autoApproveScoreThreshold) {
-          graveyardDb.saveEntity(item.entity);
+          await graveyardDb.saveEntity(item.entity);
           existingDomains.add(cleanDom);
           existingSlugs.add(slug);
           autoApprovedCount++;
           logs.push(`[Auto-Ingest] Verified grave created automatically: ${item.entity.name} (${item.entity.lifespan}) [Score: ${item.candidate.confidence_score}]`);
         } else {
-          graveyardDb.addDiscoveryCandidate(item.candidate);
+          await graveyardDb.addDiscoveryCandidate(item.candidate);
           candidateDomains.add(cleanDom);
           newCandidatesQueued++;
           logs.push(`[Discovery] Queued candidate from Wikipedia: ${item.candidate.service_name} (${item.candidate.domain})`);
@@ -236,6 +256,6 @@ export async function runAutomatedArchaeologyPipeline(
   };
 
   lastAutomationReport = report;
-  persistInquestReport(report);
+  await persistInquestReport(report);
   return report;
 }

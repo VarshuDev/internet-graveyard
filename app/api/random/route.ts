@@ -6,7 +6,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const exclude = searchParams.get('exclude') || undefined;
 
-    const randomGrave = graveyardDb.getRandomEntity(exclude);
+    const randomGrave = await graveyardDb.getRandomEntity(exclude);
     return NextResponse.json({ entity: randomGrave });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to select random grave' }, { status: 500 });

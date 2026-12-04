@@ -13,10 +13,12 @@ export async function POST(
       return NextResponse.json({ error: 'Epitaph content cannot be blank' }, { status: 400 });
     }
 
-    const created = graveyardDb.addEpitaph(slug, {
+    const created = await graveyardDb.addEpitaph(slug, {
       author_name: body.author_name || 'Anonymous Pilgrim',
       content: body.content,
-      years_used: body.years_used
+      years_used: body.years_used,
+      offering_type: body.offering_type,
+      country_code: body.country_code
     });
 
     if (!created) {

@@ -9,8 +9,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-export default function RecentlyBuriedPage() {
-  const buriedList = graveyardDb.getAllEntities()
+export default async function RecentlyBuriedPage() {
+  const allEntities = await graveyardDb.getAllEntities();
+  const buriedList = allEntities
     .filter(e => e.status === 'CONFIRMED_DEAD' || e.status === 'ZOMBIE')
     .sort((a, b) => (b.death_year || 2024) - (a.death_year || 2024));
 

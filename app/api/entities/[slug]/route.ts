@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const slug = params.slug;
-    const entity = graveyardDb.getEntityBySlug(slug);
+    const entity = await graveyardDb.getEntityBySlug(slug);
 
     if (!entity) {
       return NextResponse.json({ error: `Grave not found for slug "${slug}"` }, { status: 404 });

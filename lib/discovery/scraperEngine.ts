@@ -49,8 +49,10 @@ export async function runScraperPipeline(options: ScraperRunOptions = {}): Promi
 
   addLog(`Starting Automated Web Archaeology Scraper (source: ${source}, limit: ${limit}, autoIngest: ${autoIngest})...`);
 
-  const existingEntities = graveyardDb.getAllEntities();
-  const existingCandidates = graveyardDb.getDiscoveryCandidates();
+  const [existingEntities, existingCandidates] = await Promise.all([
+    graveyardDb.getAllEntities(),
+    graveyardDb.getDiscoveryCandidates()
+  ]);
   const knownSlugs = new Set(existingEntities.map(e => e.slug.toLowerCase()));
   const knownDomains = new Set([
     ...existingEntities.map(e => e.primary_domain.toLowerCase()),
@@ -89,7 +91,7 @@ export async function runScraperPipeline(options: ScraperRunOptions = {}): Promi
         if (slugLower) knownSlugs.add(slugLower);
 
         if (autoIngest && res.entity) {
-          graveyardDb.saveEntity(res.entity);
+          await graveyardDb.saveEntity(res.entity);
           entitiesIngested++;
           addLog(`✓ Auto-ingested new grave: ${res.entity.name} (${domainLower}) [${res.entity.lifespan}]`);
           items.push({
@@ -101,7 +103,7 @@ export async function runScraperPipeline(options: ScraperRunOptions = {}): Promi
             actionTaken: 'INGESTED_GRAVE'
           });
         } else {
-          graveyardDb.addDiscoveryCandidate(res.candidate);
+          await graveyardDb.addDiscoveryCandidate(res.candidate);
           candidatesAdded++;
           addLog(`✓ Queued discovery candidate: ${res.candidate.service_name} (${domainLower})`);
           items.push({
@@ -159,7 +161,7 @@ export async function runScraperPipeline(options: ScraperRunOptions = {}): Promi
           // Probe timeout or network issue, proceed with base HN signals
         }
 
-        graveyardDb.addDiscoveryCandidate(cand);
+        await graveyardDb.addDiscoveryCandidate(cand);
         candidatesAdded++;
         addLog(`✓ Queued HN sunset candidate: ${cand.service_name} (${domainLower}) [Confidence: ${cand.confidence_score}%]`);
         items.push({
@@ -201,7 +203,7 @@ export async function runScraperPipeline(options: ScraperRunOptions = {}): Promi
         created_at: new Date().toISOString()
       };
 
-      graveyardDb.addDiscoveryCandidate(candidate);
+      await graveyardDb.addDiscoveryCandidate(candidate);
       candidatesAdded++;
       addLog(`✓ Targeted domain probed and candidate queued: ${target} [Score: ${probe.confidence_score}%]`);
       items.push({

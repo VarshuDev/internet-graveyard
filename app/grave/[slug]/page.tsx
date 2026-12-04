@@ -10,7 +10,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const entity = graveyardDb.getEntityBySlug(params.slug);
+  const entity = await graveyardDb.getEntityBySlug(params.slug);
   if (!entity) {
     return {
       title: 'Grave Not Found — Internet Graveyard',
@@ -47,19 +47,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function MemorialPage({ params }: PageProps) {
-  const entity = graveyardDb.getEntityBySlug(params.slug);
+export default async function MemorialPage({ params }: PageProps) {
+  const entity = await graveyardDb.getEntityBySlug(params.slug);
 
   if (!entity) {
     notFound();
   }
 
   // Fetch curated related entities first, supplemented by Semantic Archival Affinity Engine
-  const allEntities = graveyardDb.getAllEntities();
+  const allEntities = await graveyardDb.getAllEntities();
   const relatedSlugs = entity.related_slugs || [];
-  const curatedEntities = relatedSlugs
-    .map(slug => graveyardDb.getEntityBySlug(slug))
-    .filter((e): e is NonNullable<typeof e> => e !== null);
+  const curatedEntities = (
+    await Promise.all(relatedSlugs.map((slug) => graveyardDb.getEntityBySlug(slug)))
+  ).filter((e): e is NonNullable<typeof e> => e !== null);
 
   const algorithmicRecommendations = getContemporaryAndAffinityRecommendations(
     entity,
